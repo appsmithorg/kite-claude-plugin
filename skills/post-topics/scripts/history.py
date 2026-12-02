@@ -11,10 +11,12 @@ from zoneinfo import ZoneInfo
 
 # Screen the whole conversation before emitting even a title or an ID.
 PERSONAL = re.compile(
-    r"\b(personal|family|household|parenting|pregnan\w*|vacation|wedding|dating|"
-    r"my (?:partner|wife|husband|child|kids?|mom|dad|doctor|dentist|therapist)|"
-    r"health|medical|medication|symptoms?|diagnos\w*|prescription|therapy|"
-    r"mortgage|retirement|401k|credit card|bank account|my (?:taxes|budget|rent)|"
+    r"\b(personal (?:finances?|life|notes)|family (?:members?|plans|vacation)|"
+    r"household (?:budget|expenses|chores)|parenting|pregnan\w*|vacation itinerary|wedding|dating|"
+    r"my (?:partner|wife|husband|child|kids?|mom|dad|doctor|dentist|therapist|"
+    r"health|family|household|therapy|retirement|vacation|taxes|budget|rent)|"
+    r"health (?:insurance|appointment)|medical|medication|symptoms?|diagnos\w*|prescription|"
+    r"therapy (?:session|appointment)|mortgage|retirement savings|401k|credit card|bank account|"
     r"job[- ](?:search|hunt|application|interview|offer)|cover letter|résumé|resume writing|"
     r"my resume|my cv|interview prep)\b", re.IGNORECASE
 )
@@ -126,11 +128,13 @@ def excerpts(turns, find):
         for turn in turns
         for sentence in re.split(r"(?<=[.!?])\s+|\n+", turn["text"]) if sentence
     ]
+    author = [p for p in pieces if p["role"] == "user"]
+    if not author:
+        return []
     if find:
         matches = [p for p in pieces if find.casefold() in p["text"].casefold()]
         selected = matches[:1] + matches[-2:]
     else:
-        author = [p for p in pieces if p["role"] == "user"]
         numbers = [p for p in pieces if re.search(r"\d", p["text"])]
         selected = [author[0], *numbers[:2], *numbers[-2:], author[-1]]
     result = []

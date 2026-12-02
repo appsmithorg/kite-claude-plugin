@@ -1,4 +1,5 @@
 import json
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -18,6 +19,15 @@ def read(path, *args):
 
 
 class PostTopicReaderTests(unittest.TestCase):
+    def test_engineering_chat_with_health_check_and_font_family_is_kept(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "conversations.json"
+            text = ("Run the health check with a personal access token. Fix the font-family on the "
+                    "household, therapy, retirement and vacation pages.")
+            turn = {"sender": "human", "created_at": END, "text": text}
+            source.write_text(json.dumps([{"uuid": "work", "name": "Site health", "chat_messages": [turn]}]))
+            self.assertEqual([chat["lead"] for chat in read(source)], ["Site health"])
+
     def test_mixed_chat_is_dropped_even_when_reopened_by_its_previous_ref(self):
         with tempfile.TemporaryDirectory() as folder:
             source = Path(folder) / "conversations.json"
@@ -27,13 +37,20 @@ class PostTopicReaderTests(unittest.TestCase):
             older_copy = Path(folder) / "older.json"
             older_copy.write_text(json.dumps([chat]))
             ref = read(source)[0]["ref"]
-            for text in ("Family plans", "Health appointment", "My mortgage", "Job search", "Personal notes"):
+            for text in ("My doctor called", "Family plans", "Health appointment", "My mortgage",
+                         "Job search", "Personal notes"):
                 with self.subTest(text=text):
                     chat["chat_messages"] = turns + [{"sender": "human", "created_at": OLD, "text": text}]
                     source.write_text(json.dumps([chat]))
                     self.assertEqual(read(source), [])
                     self.assertEqual(read(source, "--read", ref), [])
                     self.assertEqual(read(older_copy, source), [])
+
+    def test_excerpts_without_author_evidence_are_empty(self):
+        excerpts = runpy.run_path(str(READER))["excerpts"]
+        turns = [{"role": "assistant", "text": "I counted 12 runs."}]
+        self.assertEqual(excerpts(turns, None), [])
+        self.assertEqual(excerpts(turns, "runs"), [])
 
     def test_only_dated_human_and_assistant_evidence_reaches_the_shortlist(self):
         with tempfile.TemporaryDirectory() as folder:
