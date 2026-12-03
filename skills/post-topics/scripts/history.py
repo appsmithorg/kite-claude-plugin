@@ -181,6 +181,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paths", nargs="+", type=Path, help="An export JSON, session JSONL, or session folder")
     parser.add_argument("--timezone", required=True, type=ZoneInfo)
+    parser.add_argument("--days", type=int, choices=range(1, 22), default=3, metavar="N",
+                        help="Days to read (1 to 21, default 3)")
+    parser.add_argument("--since", type=instant, metavar="ISO_DATETIME",
+                        help="Start timestamp with an offset, capped at 21 days back; overrides --days")
     parser.add_argument("--as-of", type=instant, help="Reuse the window_end printed by the first pass")
     parser.add_argument("--read", action="append", default=[], metavar="REF")
     parser.add_argument("--find", help="Find evidence for a point within the selected chats")
@@ -188,8 +192,10 @@ def main():
     if args.find and not args.read:
         parser.error("--find needs --read")
     end = (args.as_of or datetime.now(timezone.utc)).astimezone(args.timezone)
-    start = end - timedelta(days=3)
-    print(json.dumps({"window_start": start.isoformat(), "window_end": end.isoformat(),
+    end_utc = end.astimezone(timezone.utc)
+    start = args.since or end - timedelta(days=args.days)
+    start_utc = min(end_utc, max(start.astimezone(timezone.utc), end_utc - timedelta(days=21)))
+    print(json.dumps({"window_start": start_utc.astimezone(args.timezone).isoformat(), "window_end": end.isoformat(),
                       "timezone": args.timezone.key}))
     records = {}
     for path in args.paths:
@@ -207,8 +213,7 @@ def main():
                 else:
                     raise ValueError("unknown file type")
                 for chat in chats:
-                    screen(chat, start.astimezone(timezone.utc), end.astimezone(timezone.utc),
-                           args.read, args.find, records)
+                    screen(chat, start_utc, end_utc, args.read, args.find, records)
             except (OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError):
                 print("A selected source could not be read completely.", file=sys.stderr)
     for record in records.values():

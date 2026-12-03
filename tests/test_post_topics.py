@@ -11,14 +11,45 @@ END = "2026-05-04T12:00:00+00:00"
 OLD = "2026-05-01T11:59:59+00:00"
 
 
-def read(path, *args):
-    output = subprocess.check_output(
-        [sys.executable, "-B", READER, path, "--timezone", "UTC", "--as-of", END, *args], text=True
+def run_reader(path, *args):
+    return subprocess.run(
+        [sys.executable, "-B", READER, path, "--timezone", "UTC", "--as-of", END, *args],
+        capture_output=True, text=True
     )
-    return [json.loads(line) for line in output.splitlines()][1:]
+
+
+def read(path, *args):
+    result = run_reader(path, *args)
+    result.check_returncode()
+    return [json.loads(line) for line in result.stdout.splitlines()][1:]
 
 
 class PostTopicReaderTests(unittest.TestCase):
+    def window_start(self, *args):
+        with tempfile.TemporaryDirectory() as folder:
+            result = run_reader(folder, *args)
+        result.check_returncode()
+        window = json.loads(result.stdout)
+        self.assertEqual(window["window_end"], END)
+        return window["window_start"]
+
+    def test_default_window_is_three_days(self):
+        self.assertEqual(self.window_start(), "2026-05-01T12:00:00+00:00")
+
+    def test_days_accepts_one_through_twenty_one(self):
+        self.assertEqual(self.window_start("--days", "1"), "2026-05-03T12:00:00+00:00")
+        self.assertEqual(self.window_start("--days", "21"), "2026-04-13T12:00:00+00:00")
+        with tempfile.TemporaryDirectory() as folder:
+            for days in ("0", "22"):
+                with self.subTest(days=days):
+                    self.assertEqual(run_reader(folder, "--days", days).returncode, 2)
+
+    def test_since_overrides_days_and_clamps_to_twenty_one_days(self):
+        self.assertEqual(self.window_start("--days", "1", "--since", "2026-05-02T08:00:00-04:00"),
+                         "2026-05-02T12:00:00+00:00")
+        self.assertEqual(self.window_start("--days", "1", "--since", "2026-04-01T12:00:00Z"),
+                         "2026-04-13T12:00:00+00:00")
+
     def test_engineering_chat_with_health_check_and_font_family_is_kept(self):
         with tempfile.TemporaryDirectory() as folder:
             source = Path(folder) / "conversations.json"

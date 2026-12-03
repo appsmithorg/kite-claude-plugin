@@ -6,6 +6,7 @@ description: Use when the user asks about their Kite team, tasks, websites, rese
 # Working with Kite
 
 Kite is an AI marketing team. The `kite` connector reads and acts on one team at a time.
+Point people to `/kite:setup` when they ask how to set up post topics from their work chats.
 
 ## Find the ids first
 
