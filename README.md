@@ -27,7 +27,7 @@ Claude asks you to confirm before it changes a website, starts work that uses Ki
 
 - Run `/kite:setup` to check your Kite connection and choose which work chats to use.
 - With your agreement, setup saves and checks your first set of topics from one, two, or three weeks of chats.
-- Setup creates and tests a weekly run when your app can schedule work on this computer. It gives you a prompt to paste into a local scheduler if needed.
+- In the Claude desktop app, setup also creates a weekly run and tests it once. A terminal session cannot keep a schedule, so setup there saves your first topics and tells you to run `/kite:setup` in the desktop app for the weekly run.
 
 ## Post topics from your chats
 

@@ -18,11 +18,11 @@ A broader source, different account or team, or new recurring schedule needs fre
 ## Screen the local sources
 
 1. Run the bundled Python 3.9+ reader **on the source computer**. Pass the absolute paths to the author's chosen files or session folders. It reads Claude and ChatGPT JSON exports and Claude Code and Codex JSONL sessions. Use local, unpacked exports. Never search cloud history, upload a file to a runner, or copy chats to a ledger, report or log. If the runner cannot execute the reader on the device, report that gap and stop.
-2. Before running the reader, call `get_research_status(team_id)`. If it fails, report the failure and stop. When research is saved, use `--since` with its `window_end`. The reader ends the window now and caps it at 21 days. When nothing is saved, use `--days` with the person's choice of 7, 14 or 21 days. Ask if they have yet to choose. A scheduled run with nobody to ask uses 7. From the skill directory, pass that flag and value with the agreed zone and paths. Reuse the printed window on every pass.
+2. Before running the reader, call `get_research_status(team_id)`. If it fails, report the failure and stop. During setup, use the window the person just agreed to. Otherwise, when research is saved, use `--since` with its `window_end`. The reader ends the window now and caps it at 21 days. When nothing is saved, use `--days` with the person's choice of 7, 14 or 21 days. Ask if they have yet to choose. A scheduled run with nobody to ask uses 7. Pass that flag and value with the agreed zone and paths. Run each reader call as one command that starts with `python3 -B` and the reader's absolute path, with no `cd` or chaining, so one approval covers every run. Reuse the printed window on every pass.
 
    ```sh
-   python3 -B scripts/history.py --timezone "$zone" "$window_flag" "$window_value" "$source"
-   python3 -B scripts/history.py --timezone "$zone" "$source" --since "$window_start" --as-of "$window_end" --read "$ref"
+   python3 -B "$skill_dir/scripts/history.py" --timezone "$zone" "$window_flag" "$window_value" "$source"
+   python3 -B "$skill_dir/scripts/history.py" --timezone "$zone" "$source" --since "$window_start" --as-of "$window_end" --read "$ref"
    ```
 
 3. **Drop private chats first.** The first command screens locally for common sensitive terms and returns brief leads. Before grouping or ranking anything, discard any personal, health, personal-finance, family, household or job-search chat. Keep only leads you can identify as the author's professional work. Drop mixed or ambiguous chats in full, including their titles and references. Apply the same check when reading evidence. A keyword check alone cannot establish that a chat is about work.
