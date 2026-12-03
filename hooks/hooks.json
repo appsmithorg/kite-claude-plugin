@@ -10,6 +10,16 @@
           }
         ]
       }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B \"${CLAUDE_PLUGIN_ROOT}/hooks/first_run.py\" UserPromptSubmit 2>/dev/null || true"
+          }
+        ]
+      }
     ]
   }
 }

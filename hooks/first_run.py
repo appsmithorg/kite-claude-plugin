@@ -1,5 +1,6 @@
 import json
 import os
+import sys
 from pathlib import Path
 
 
@@ -11,11 +12,12 @@ def main():
             marker.lstat()
         except FileNotFoundError:
             print(json.dumps({"hookSpecificOutput": {
-                "hookEventName": "SessionStart",
+                "hookEventName": sys.argv[1] if len(sys.argv) > 1 else "SessionStart",
                 "additionalContext": (
                     "The Kite plugin was just installed. Before other work, use the First run section "
                     "of the post-topics skill to offer setup once this session. Ask one short consent "
-                    "question and follow that section if the person says yes."
+                    "question and follow that section if the person says yes. If you already offered "
+                    "this session, stay quiet unless Kite has only now been signed in."
                 ),
             }}), flush=True)
     except (OSError, RuntimeError):

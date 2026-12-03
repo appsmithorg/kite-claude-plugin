@@ -25,7 +25,7 @@ Claude asks you to confirm before it changes a website, starts work that uses Ki
 /plugin install kite@kite
 ```
 
-- On your first Claude Code session after installation, Kite offers to set up post topics before other work. If Kite needs sign-in, use `/mcp`, pick kite and select Authenticate. The offer returns next session.
+- On your first Claude Code session after installation, Kite offers to set up post topics before other work. If Kite needs sign-in, use `/mcp`, pick kite and select Authenticate. Kite offers again on your next message.
 - If you agree, Kite saves your first pack in that turn and sets up a local weekly run for Friday at 4 pm in your timezone. If the app has no local scheduler, it gives you a prompt to paste into one.
 - If you decline, Kite remembers your choice. You can start later with `/kite:post-topics`.
 
