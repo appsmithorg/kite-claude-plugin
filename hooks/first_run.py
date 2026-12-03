@@ -1,0 +1,26 @@
+import json
+import os
+from pathlib import Path
+
+
+def main():
+    try:
+        data = os.environ.get("CLAUDE_PLUGIN_DATA")
+        marker = (Path(data) if data else Path.home() / ".claude/kite-plugin") / "post-topics-first-run"
+        try:
+            marker.lstat()
+        except FileNotFoundError:
+            print(json.dumps({"hookSpecificOutput": {
+                "hookEventName": "SessionStart",
+                "additionalContext": (
+                    "The Kite plugin was just installed. Before other work, use the First run section "
+                    "of the post-topics skill to offer setup once this session. Ask one short consent "
+                    "question and follow that section if the person says yes."
+                ),
+            }}), flush=True)
+    except (OSError, RuntimeError):
+        pass
+
+
+if __name__ == "__main__":
+    main()
