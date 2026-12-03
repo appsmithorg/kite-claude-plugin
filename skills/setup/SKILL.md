@@ -23,7 +23,8 @@ Read nothing from the person's chats before they agree in step 3.
 
    > Run the Kite post-topics skill for Kite team [team ID] in timezone [timezone], reading only [approved absolute local paths]. I agreed to the post-topics consent notice for this weekly run with this team and these sources. Nobody is here to answer questions, so leave open anything that needs me.
 
-7. **Test the weekly run.** Start it once now with the scheduler's run-now control and read the result of that run. Expect “Nothing new to save”, because the first topics were saved minutes ago. The test passes when that run finished by itself, read the sources on this computer and got an answer from `get_research_status`. If the run stopped to wait for an approval, tell the person to open that run, approve with the option that remembers the choice, and run it again. Mark the test “Not done” until a run finishes by itself.
+   Then tell Kite the schedule with `set_research_schedule(team_id, {weekday, local_time, timezone}, author_agreed=true)`, where Monday is 0. Kite uses it to tell the person when a run stopped or was missed.
+7. **Test the weekly run.** Start it once now with the scheduler's run-now control and read the result of that run. Expect “Nothing new to save”, because the first topics were saved minutes ago. Then call `get_research_status`. The test passes when that run finished by itself, read the sources on this computer, and `weekly_run.last_finished_at` in the status is from that run. If the run stopped to wait for an approval, tell the person to open that run, approve with the option that remembers the choice, and run it again. Mark the test “Not done” until a run finishes by itself.
 
 End with this list, including on early exits. Mark each line “Done” or “Not done” and give one next step for each unfinished line.
 
