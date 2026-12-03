@@ -30,7 +30,9 @@ class FirstRunHookTests(unittest.TestCase):
                 if marker_exists:
                     self.assertEqual(result.stdout, "")
                 else:
-                    output = json.loads(result.stdout)["hookSpecificOutput"]
+                    printed = json.loads(result.stdout)
+                    self.assertEqual("systemMessage" in printed, event == "SessionStart")
+                    output = printed["hookSpecificOutput"]
                     self.assertEqual(output["hookEventName"], event)
                     self.assertIn("post-topics", output["additionalContext"])
                     self.assertIn("First run", output["additionalContext"])

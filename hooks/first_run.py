@@ -11,8 +11,12 @@ def main():
         try:
             marker.lstat()
         except FileNotFoundError:
-            print(json.dumps({"hookSpecificOutput": {
-                "hookEventName": sys.argv[1] if len(sys.argv) > 1 else "SessionStart",
+            event = sys.argv[1] if len(sys.argv) > 1 else "SessionStart"
+            # Claude cannot speak first, so the start hook also shows the person what to do.
+            hint = {"systemMessage": "Kite: send any message, such as hi, to set up post topics "
+                                     "from your work chats."} if event == "SessionStart" else {}
+            print(json.dumps({**hint, "hookSpecificOutput": {
+                "hookEventName": event,
                 "additionalContext": (
                     "The Kite plugin was just installed. Before other work, use the First run section "
                     "of the post-topics skill to offer setup once this session. Ask one short consent "
