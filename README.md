@@ -6,6 +6,7 @@ Work with your [Kite](https://kite.ai) AI marketing team from Claude.
 
 - **Kite connector.** Connects Claude to your Kite account at `https://kite.ai/mcp`. You sign in with your Kite account the first time you use it.
 - **`kite` skill.** Teaches Claude how to use the connector: find the right team and website, confirm before a change, and publish safely.
+- **`post-topics` skill.** Turns recent work chats into ranked LinkedIn topics for Kite. It runs on request or on a weekly schedule you set up.
 
 ## What you can ask
 
@@ -23,6 +24,25 @@ Claude asks you to confirm before it changes a website, starts work that uses Ki
 /plugin marketplace add appsmithorg/kite-claude-plugin
 /plugin install kite@kite
 ```
+
+- Run `/kite:setup` to check your Kite connection and choose which work chats to use.
+- With your agreement, setup saves and checks your first set of topics from one, two, or three weeks of chats.
+- In the Claude desktop app, setup also creates a weekly run and tests it once. A terminal session cannot keep a schedule, so setup there saves your first topics and tells you to run `/kite:setup` in the desktop app for the weekly run.
+
+## Post topics from your chats
+
+Use `/kite:post-topics` to run once now. After the first save, each run covers the time since the last set of topics, up to 21 days. The reader supports unpacked Claude and ChatGPT conversation JSON exports, Claude Code project logs and Codex session logs. An export covers only the chats in that snapshot. Choose a work project folder when one is available.
+
+The skill asks for consent before reading. Your AI provider processes the selected evidence, including content from another provider if you choose that source. Kite gets the ranked pack before you see it. It contains short quotes and supporting facts, is readable only by you, and expires after 30 days. Follow-up answers go to the same Kite team under your account. Approving a post is a separate step.
+
+### Weekly runs
+
+During setup, pick a weekday and time. The schedule needs the same local sources, an on-device Python 3.9+ reader, and your signed-in Kite connector. A local session folder can keep accumulating chats. Refresh a static export if you want it to include new chats.
+
+**Verified locally.** Claude Code and Codex each used this skill and a local Kite MCP to save a topic from synthetic history, answer a factual follow-up and leave an unsupported question open. The personal chat was excluded. The recurring schedules below are documented by the providers and have not been tested with this plugin.
+
+- **Claude.** Cowork supports weekly tasks, installed skills and connectors. A scheduled task can reach a connected folder while Claude Desktop is open. Check that its runner can execute the reader on your computer before enabling the schedule. A cloud-only runner cannot process this history locally. [Claude schedules](https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork) · [Desktop file access](https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile)
+- **ChatGPT.** Regular Chat can schedule a weekly reminder to run the skill locally. Desktop Work supports local folders and recurring tasks. Running the pack there would also require the reader and Kite tools in that environment. [ChatGPT schedules](https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt) · [ChatGPT Work and local folders](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex)
 
 ## Develop
 
